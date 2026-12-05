@@ -1,0 +1,111 @@
+name: RAG benchmark
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/rag-benchmark.yml
+  workflow_dispatch:
+    inputs:
+      collection:
+        description: Paper collection to evaluate
+        type: choice
+        options: [all, original-robotics, robotics-transfer, language-models]
+        default: all
+      generation:
+        description: Generate and grade answers with the repository OpenRouter secret
+        type: boolean
+        default: false
+      offset:
+        description: Cases to skip in each selected collection
+        type: number
+        default: 0
+      limit:
+        description: Maximum cases per collection (0 runs the entire collection)
+        type: number
+        default: 0
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - collection: original-robotics
+            papers: |
+              factr 2502.17432v2
+              VIPRA 2511.07732v2
+              ManipGen 2410.22332v2
+              Neural_MP 2409.05864
+          - collection: robotics-transfer
+            papers: |
+              RT1 2212.06817v2
+              RT2 2307.15818v1
+              Octo 2405.12213v2
+              OpenVLA 2406.09246v3
+          - collection: language-models
+            papers: |
+              BERT 1810.04805v2
+              T5 1910.10683v4
+              GPT3 2005.14165v4
+              GPT4 2303.08774v6
+    steps:
+      - uses: actions/checkout@v6
+        if: github.event_name == 'push' || inputs.collection == 'all' || inputs.collection == matrix.collection
+      - uses: actions/setup-python@v5
+        if: github.event_name == 'push' || inputs.collection == 'all' || inputs.collection == matrix.collection
+        with:
+          python-version: "3.13"
+      - name: Install evaluation dependencies
+        if: github.event_name == 'push' || inputs.collection == 'all' || inputs.collection == matrix.collection
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+      - name: Download collection to runner
+        if: github.event_name == 'push' || inputs.collection == 'all' || inputs.collection == matrix.collection
+        env:
+          PAPERS: ${{ matrix.papers }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/papers"
+          while read -r filename identifier; do
+            [[ -n "$filename" ]] || continue
+            curl --fail --silent --show-error --location --retry 4 --retry-delay 5 \
+              --max-time 120 "https://arxiv.org/pdf/$identifier" \
+              --output "$RUNNER_TEMP/papers/$filename.pdf"
+          done <<< "$PAPERS"
+      - name: Run benchmark
+        if: github.event_name == 'push' || inputs.collection == 'all' || inputs.collection == matrix.collection
+        env:
+          COLLECTION: ${{ matrix.collection }}
+          GENERATION: ${{ inputs.generation }}
+          OFFSET: ${{ inputs.offset }}
+          LIMIT: ${{ inputs.limit }}
+          OPENROUTER_API_KEY: ${{ inputs.generation && secrets.OPENROUTER_API_KEY || '' }}
+        run: |
+          args=(--benchmark "$COLLECTION" --data "$RUNNER_TEMP/papers" --output "results/$COLLECTION.json")
+          if [[ "$GENERATION" == true ]]; then
+            if [[ -z "$OPENROUTER_API_KEY" ]]; then
+              echo "::error::Set the OPENROUTER_API_KEY repository secret before requesting generation."
+              exit 1
+            fi
+          else
+            args+=(--retrieval-only)
+          fi
+          args+=(--offset "${OFFSET:-0}")
+          if [[ "${LIMIT:-0}" != 0 ]]; then
+            args+=(--limit "$LIMIT")
+          fi
+          mkdir -p results
+          python src/evaluate_starter.py "${args[@]}"
+      - name: Upload evaluation report
+        if: always() && (github.event_name == 'push' || inputs.collection == 'all' || inputs.collection == matrix.collection)
+        uses: actions/upload-artifact@v4
+        with:
+          name: rag-benchmark-${{ matrix.collection }}
+          path: results/*.json
+          retention-days: 14

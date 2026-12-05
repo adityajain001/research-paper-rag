@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from dotenv import load_dotenv
 
+from benchmark_cases import COLLECTIONS, load_cases
 from rag import DEFAULT_MODEL
 CUTOFFS = (1, 3, 5)
 
@@ -151,6 +152,13 @@ def summarize(records):
             r["grades"]["correctness"] for r in answerable
             if "correctness" in r["grades"] and (complete is None or all(r["covered_at_3"]) == complete)
         ])
+    for scenario in ("single-paper", "cross-paper"):
+        group = [r for r in answerable if r["case"].get("scenario") == scenario]
+        if group:
+            summary["retrieval"][scenario] = {
+                f"all_facts_at_{k}": score([all(r["coverage"][k]) for r in group])
+                for k in CUTOFFS
+            }
     summary["retrieval"]["partial_case_facts_at_3"] = {
         r["case"]["id"]: r["covered_at_3"] for r in records if r["case"]["kind"] == "partial"
     }
@@ -162,6 +170,9 @@ def summarize(records):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--benchmark", choices=COLLECTIONS)
+    parser.add_argument("--offset", type=int, default=0, help="Skip this many labeled cases")
+    parser.add_argument("--limit", type=int, help="Run at most this many labeled cases")
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--retrieval-only", action="store_true")
@@ -175,16 +186,32 @@ def main():
 
     load_dotenv(args.env_file)
     key = os.getenv("OPENROUTER_API_KEY")
+    if args.offset < 0 or (args.limit is not None and args.limit < 1):
+        parser.error("Use a nonnegative offset and a positive limit")
+    if args.benchmark:
+        expected = set(COLLECTIONS[args.benchmark])
+        found = {path.stem for path in args.data.glob("*.pdf")}
+        if found != expected:
+            parser.error(f"Expected precisely {sorted(expected)} for {args.benchmark}; found {sorted(found)}")
     chunks = load_corpus(args.data)
     chunks.sort(key=lambda chunk: chunk["paper"])
-    cases = json.loads(Path(__file__).with_name("starter_cases.json").read_text())
+    cases = load_cases(args.benchmark) if args.benchmark else json.loads(
+        Path(__file__).with_name("starter_cases.json").read_text()
+    )
     by_id = {case["id"]: case for case in cases}
+    end = None if args.limit is None else args.offset + args.limit
+    cases = cases[args.offset:end]
+    if not cases:
+        parser.error("No cases selected")
     for case in cases:
         if "facts_from" in case:
             case["facts"] = by_id[case["facts_from"]]["facts"]
         for fact in case["facts"]:
-            if not any(matches(fact, chunk) for chunk in chunks):
+            pages = sorted({chunk["page"] for chunk in chunks if matches(fact, chunk)})
+            if not pages:
                 parser.error(f"Missing evidence anchor for {case['id']} in {fact['paper']}: {fact['anchor']}")
+            if args.benchmark:
+                fact["reference_pages"] = pages
         eligible = sum(fact["paper"] not in case.get("exclude", []) for fact in case["facts"])
         case["kind"] = "answerable" if eligible == len(case["facts"]) else "partial" if eligible else "missing"
 
@@ -201,6 +228,8 @@ def main():
     summary = summarize(records)
     args.output.write_text(json.dumps({
         "generation": generation,
+        "benchmark": args.benchmark,
+        "offset": args.offset,
         "requested_model": args.model,
         "requested_judge_model": args.judge_model,
         "corpus_sha256": {p.name: digest(p)

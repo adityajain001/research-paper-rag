@@ -1,0 +1,60 @@
+factr	How does the leader–follower rig convey contact to the operator?	relays external forces of the follower arm back to the teacher arm	External forces on the follower arm are fed back to the teacher arm.
+factr	What happens to visual corruption as FACTR training progresses?	corrupts the visual input with decreasing intensity	Visual corruption is initially stronger and decreases during training.
+factr	Which sensory input does the curriculum encourage the policy to use?	attend to the force modality	The curriculum encourages the policy to attend to force information.
+factr	How much does FACTR report improving generalization to unfamiliar objects over baselines without a curriculum?	generalization to unseen objects by 43%	It reports a 43% improvement.
+factr	What attention change signals contact in FACTR's box-lifting example?	attention to force outweighs that of vision as the arms contact the box	Attention to force exceeds attention to vision when the arms touch the box.
+VIPRA	What two things does ViPRA predict during pretraining?	both future visual observations and motion-centric latent actions	It predicts future visual observations and motion-centric latent actions.
+VIPRA	Which training signals shape ViPRA's motion-centric latent actions?	perceptual losses and optical flow consistency	It uses perceptual losses and optical flow consistency.
+VIPRA	What translates ViPRA's latent actions into continuous robot commands?	chunked flow matching decoder	A chunked flow matching decoder maps latent actions to robot-specific continuous sequences.
+VIPRA	How many teleoperated demonstrations does ViPRA report using for downstream control?	100 to 200 teleoperated demonstrations	It reports using 100 to 200 demonstrations.
+VIPRA	What chunk length and control frequency did ViPRA-FM use for real-world bimanual deployment?	14-step action chunks, executed at 7Hz	It used 14-step chunks executed at 7 Hz.
+ManipGen	What class of policy does ManipGen transfer from simulation?	new class of policies for sim2real transfer: local policies	It transfers local policies.
+ManipGen	Which changes are ManipGen's local policies intended to be invariant to?	robot poses as well as object poses, order of skill execution and scene configurations	They are intended to be invariant to robot pose, object pose, execution order, and scene configuration.
+ManipGen	What zero-shot Robosuite score does ManipGen report in simulation?	Robosuite benchmark tasks in simulation (97%)	It reports 97%.
+ManipGen	How many stages could the unseen long-horizon tasks solved by ManipGen have?	tasks with up to 8 stages	They could have up to eight stages.
+ManipGen	How many real-world manipulation tasks does the paper use for its comparison against SayCan, OpenVLA, LLMTrajGen, and VoxPoser?	across 50 real-world manipulation tasks	It compares them across 50 real-world tasks.
+Neural_MP	Where did Neural MP collect the expert data used for training?	collects expert data from a motion planner	It collected expert motion-planner data in complex simulated scenes.
+Neural_MP	What kind of learned policy does Neural MP distill the expert data into?	distills it into a reactive generalist policy	It learns a reactive generalist policy.
+Neural_MP	What does Neural MP combine with the learned policy to obtain a safe deployment path?	lightweight optimization to obtain a safe path	It combines the learned policy with lightweight optimization.
+Neural_MP	How many tasks and environments were in Neural MP's real-world evaluation?	64 motion planning tasks across four diverse environments	There were 64 tasks across four environments.
+Neural_MP	How many MπNets test problems were used for the simulation comparison in Table II?	across 5400 test problems	The simulation comparison used 5,400 problems.
+BERT	What contexts does BERT condition on during bidirectional pretraining?	both left and right context in all layers	It conditions on both left and right context in every layer.
+BERT	What architecture change does the paper say is sufficient to fine-tune BERT for downstream tasks?	just one additional output layer	One additional output layer is sufficient.
+BERT	How many NLP tasks did the BERT paper report setting new state-of-the-art results on?	eleven natural language processing tasks	It reported results on eleven tasks.
+BERT	What GLUE score did the original BERT paper report?	GLUE score to 80.5%	It reported 80.5%.
+BERT	What was BERT's reported SQuAD v2.0 test F1?	SQuAD v2.0 Test F1 to 83.1	It reported 83.1 F1.
+T5	How does T5 represent tasks that originally have different input and output formats?	converts all text-based language problems into a text-to-text format	It casts all text-based tasks as text-to-text problems.
+T5	What new corpus did the T5 paper introduce?	Colossal Clean Crawled Corpus	It introduced the Colossal Clean Crawled Corpus, also called C4.
+T5	What benchmarks are named as examples of T5's improved results?	benchmarks covering summarization, question answering, text classification	The abstract names summarization, question answering, and text classification.
+T5	How does the T5 paper define the training order for transfer learning?	first pre-trained on a data-rich task	The model is pretrained on a data-rich task and then fine-tuned on a downstream task.
+T5	What research artifacts did the T5 authors release?	our data set, pre-trained models, and code	They released the dataset, pretrained models, and code.
+GPT3	How large is the autoregressive GPT-3 model highlighted in the paper?	175 billion parameters	It has 175 billion parameters.
+GPT3	How are demonstrations provided during GPT-3 few-shot evaluation?	demonstrations specified purely via text interaction	Demonstrations are provided as text in the prompt.
+GPT3	Does GPT-3 few-shot evaluation update model weights for each task?	without any gradient updates or fine-tuning	It uses no gradient updates or fine-tuning for those tasks.
+GPT3	Which language-task families does the abstract single out as showing strong GPT-3 performance?	translation, question-answering, and cloze tasks	It names translation, question answering, and cloze tasks.
+GPT3	What kind of GPT-3 writing did evaluators struggle to distinguish from human writing?	generate samples of news articles	They struggled to distinguish generated news articles from human-written articles.
+GPT4	Which input modalities and output modality does the GPT-4 technical report describe?	accept image and text inputs and produce text outputs	It accepts image and text inputs and produces text.
+GPT4	How did GPT-4 perform on a simulated bar exam in the technical report?	around the top 10% of test takers	It scored around the top 10% of test takers.
+GPT4	What does the GPT-4 pretraining objective predict?	predict the next token in a document	It predicts the next token in a document.
+GPT4	What two qualities improved with GPT-4's post-training alignment?	factuality and adherence to desired behavior	The report cites improved factuality and adherence to desired behavior.
+GPT4	How small were the runs used to forecast some aspects of GPT-4 performance?	1/1,000th the compute of GPT-4	They used no more than one-thousandth of GPT-4's compute.
+RT1	What two inputs does RT-1 use to choose an action?	takes images and natural language instructions	It uses images and natural-language instructions.
+RT1	How many distinct task instructions did the largest RT-1 dataset cover?	over 700 distinct task instructions	It covered more than 700 distinct task instructions.
+RT1	How many robots contributed to the main RT-1 dataset, and for how long?	a fleet of 13 robots over the course of 17 months	Thirteen robots collected data for 17 months.
+RT1	Which component reduces RT-1's visual token count before the transformer?	reduced by the TokenLearner	TokenLearner reduces the token count.
+RT1	At what frequency does RT-1 issue actions in its closed-loop controller?	commands actions at 3 Hz	It issues actions at 3 Hz.
+RT2	What two categories of data does RT-2 use for joint fine-tuning?	both robotic trajectory data and Internet-scale	It uses robotic trajectories and internet-scale vision-language tasks.
+RT2	How does RT-2 represent robot actions so they can share a format with text responses?	express the actions as text tokens	Robot actions are represented as text tokens.
+RT2	Approximately how large was the RT-2 evaluation?	6k evaluation trials	It comprised approximately 6,000 trials.
+RT2	What new object-related capability does the RT-2 abstract report?	improved generalization to novel objects	It reports improved generalization to novel objects.
+RT2	What improvised tool example illustrates RT-2's multi-stage semantic reasoning?	improvised hammer (a rock)	It picks a rock to use as a hammer.
+Octo	How many training trajectories does Octo use and where are they from?	800k trajectories from the Open X-Embodiment dataset	It uses 800,000 trajectories from Open X-Embodiment.
+Octo	How can a user specify a goal to Octo?	language commands or goal images	A user can give language commands or goal images.
+Octo	What kinds of interfaces can Octo adapt to on a new robot setup?	new sensory inputs and action spaces	It can adapt to new sensory inputs and action spaces.
+Octo	How many robotic platforms were included in Octo's experiments?	across 9 robotic platforms	The experiments covered nine robotic platforms.
+Octo	What computing equipment does the paper say suffices for a few hours of adaptation?	a few hours on standard consumer GPUs	Standard consumer GPUs suffice.
+OpenVLA	What size is the OpenVLA model?	7B-parameter open-source vision-language-action model	It has seven billion parameters.
+OpenVLA	How many robot episodes were used to train OpenVLA and where did they come from?	970k robot episodes from the Open X-Embodiment dataset	It used 970,000 episodes from Open X-Embodiment.
+OpenVLA	Which language model family is the foundation of OpenVLA?	builds on a Llama 2 language model	It builds on Llama 2.
+OpenVLA	Which two pretrained visual feature sources are fused by OpenVLA's encoder?	pretrained features from DINOv2 and SigLIP	It fuses DINOv2 and SigLIP features.
+OpenVLA	How many tasks were used for the comparison with RT-2-X, and what absolute success-rate advantage was reported?	16.5% in absolute task success rate across 29 tasks	It reports a 16.5 percentage-point advantage over 29 tasks.

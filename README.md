@@ -299,3 +299,72 @@ Scores include both passes and graded cases. A zero denominator means
 the check had no gradable response. The command exits nonzero if an
 answer or grading request fails. The separate `src/evaluate.py` benchmark
 continues to measure paper-level recall.
+
+## 200-case benchmark
+
+The eight-case command above remains the smoke test. Use `--benchmark`
+to evaluate one of three disjoint four-paper collections.
+
+| Collection | Single-paper | Cross-paper | Source withheld | Partial evidence | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `original-robotics` | 20 | 26 | 10 | 10 | 66 |
+| `robotics-transfer` | 20 | 27 | 10 | 10 | 67 |
+| `language-models` | 20 | 27 | 10 | 10 | 67 |
+| Total | 60 | 80 | 30 | 30 | 200 |
+
+The 200 cases contain 140 distinct question texts. The 60 controls
+repeat an existing question with a source withheld. Partial controls
+supply a verified passage if the retriever misses the remaining fact.
+The traces include both what retrieval returned and what generation
+received. Cross-paper cases pair two independently labeled subquestions,
+so they test finding and answering both parts. They do not test
+inference that depends on connecting one intermediate answer to another.
+
+Use the original four PDFs in `data/` for `original-robotics`. For
+the new collections, use separate directories with the following PDFs
+and exact filenames. Each directory should contain just its four PDFs.
+
+| Collection | Filename | Source |
+| --- | --- | --- |
+| `robotics-transfer` | `RT1.pdf` | [RT-1](https://arxiv.org/pdf/2212.06817v2) |
+| `robotics-transfer` | `RT2.pdf` | [RT-2](https://arxiv.org/pdf/2307.15818v1) |
+| `robotics-transfer` | `Octo.pdf` | [Octo](https://arxiv.org/pdf/2405.12213v2) |
+| `robotics-transfer` | `OpenVLA.pdf` | [OpenVLA](https://arxiv.org/pdf/2406.09246v3) |
+| `language-models` | `BERT.pdf` | [BERT](https://arxiv.org/pdf/1810.04805v2) |
+| `language-models` | `T5.pdf` | [T5](https://arxiv.org/pdf/1910.10683v4) |
+| `language-models` | `GPT3.pdf` | [GPT-3](https://arxiv.org/pdf/2005.14165v4) |
+| `language-models` | `GPT4.pdf` | [GPT-4](https://arxiv.org/pdf/2303.08774v6) |
+
+```bash
+python src/evaluate_starter.py --benchmark original-robotics --data data \
+  --retrieval-only --output original-robotics.json
+python src/evaluate_starter.py --benchmark robotics-transfer --data /path/to/robotics-transfer \
+  --retrieval-only --output robotics-transfer.json
+python src/evaluate_starter.py --benchmark language-models --data /path/to/language-models \
+  --retrieval-only --output language-models.json
+```
+
+Omit `--retrieval-only` to score generation with the pinned model and
+judge. Use `--offset` and `--limit` to run smaller batches within your
+OpenRouter quota. A full generation and grading pass can use up to 400
+API calls. Each report records passage coverage, source PDF hashes, and
+reference pages for the facts. Treat cross-paper and single-paper
+coverage separately. The withheld-source controls exercise abstention
+under defined evidence gaps. They do not estimate how often evidence
+is missing in real user uploads.
+
+### Run on GitHub Actions
+
+Open **Actions → RAG benchmark → Run workflow**. Run all collections for
+a 200-case retrieval report, or choose one collection. GitHub-hosted
+runners download the public PDFs and the embedding model for each run.
+The JSON reports appear under **Artifacts** for 14 days, and the source
+PDFs stay on the temporary runner. The original robotics collection
+uses public arXiv editions in the hosted run. Report hashes distinguish
+those editions from local PDFs.
+
+For answer correctness, grounding, and abstention, add an
+`OPENROUTER_API_KEY` repository Actions secret and enable `generation`.
+Choose a collection and a small `limit`, then advance `offset`
+to continue within your OpenRouter quota. Keep retrieval-only mode
+selected when you do not need model calls.
