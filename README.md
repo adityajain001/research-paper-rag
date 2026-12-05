@@ -96,6 +96,8 @@ This is why the generation pipeline uses multiple retrieved chunks rather than r
 
 ## Example
 
+Recorded output from an earlier model configuration.
+
 Question:
 
 ```text
@@ -190,7 +192,7 @@ pip install -r requirements.txt
 
 ## OpenRouter Setup
 
-The generation model is accessed through the OpenRouter API.
+The generation model is accessed through the OpenRouter API. The app, CLI, and starter evals default to `nvidia/nemotron-3.5-lightning:free`.
 
 For local use, create a `.env` file in the project root:
 
@@ -260,3 +262,40 @@ The command-line application will process the papers and prompt you to enter a q
 - Automated answer-quality evaluation
 - Support for additional document formats
 - Conversational follow-up questions
+## Starter RAG evaluation
+
+Run from the repository root with the four evaluation PDFs in `data/`
+(`factr.pdf`, `VIPRA.pdf`, `ManipGen.pdf`, and `Neural_MP.pdf`).
+
+```bash
+python src/evaluate_starter.py --output starter-eval-results.json
+```
+
+Use `--retrieval-only` for a local run, `--data` for another corpus directory,
+and `--model` or `--judge-model` to override the CLI model. Full runs use
+the configured OpenRouter key and send the passages to the answer model
+and the judge. Each valid response is graded independently from retrieval.
+The default judge uses the same model configuration as the CLI. Use a
+different judge model or review the saved traces for a second opinion.
+
+- **Retrieval coverage** measures how many labeled facts and complete
+  questions have a matching evidence passage at ranks 1, 3, and 5.
+  Matching uses normalized text anchors within the labeled source paper.
+  Paraphrases outside the annotated alternatives may be missed.
+- **Answer correctness** checks expected facts on corpus-answerable
+  questions and breaks results down by whether top-3 retrieval found
+  all annotated evidence.
+- **Grounding** checks whether claims have support and citations in the
+  exact supplied context. Pure abstentions are excluded from this score.
+- **Abstention** checks that the answer acknowledges missing evidence
+  and answers any supported part. Missing controls remove the source
+  paper from retrieval. The partial control also removes one source,
+  then supplies a verified passage for the remaining part if retrieval
+  missed it. The trace records actual retrieval and prompt coverage.
+
+The JSON includes the requested and resolved models, corpus checksums,
+ranked passages, supplied context, answers, grades, and request errors.
+Scores include both passes and graded cases. A zero denominator means
+the check had no gradable response. The command exits nonzero if an
+answer or grading request fails. The separate `src/evaluate.py` benchmark
+continues to measure paper-level recall.

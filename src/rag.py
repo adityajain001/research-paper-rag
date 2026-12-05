@@ -1,6 +1,8 @@
 from sklearn.metrics.pairwise import cosine_similarity
 import requests
 
+DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning:free"
+
 def retrieve(query, model, embeddings, k=3):
     query_embedding = model.encode([query])
     similarities = cosine_similarity(query_embedding, embeddings)
@@ -36,7 +38,7 @@ def build_prompt(context, query):
 
 
 
-def generate_answer(prompt, llm_model, api_key):
+def generate_answer(prompt, llm_model, api_key, *, timeout=None):
     url = "https://openrouter.ai/api/v1/chat/completions"
 
     headers = {
@@ -54,7 +56,7 @@ def generate_answer(prompt, llm_model, api_key):
     ]
     }
 
-    response = requests.post(url, headers=headers, json=data)
+    response = requests.post(url, headers=headers, json=data, timeout=timeout)
     
     status_code = response.status_code
     result = response.json()

@@ -1,0 +1,108 @@
+[
+  {
+    "id": "factr-curriculum",
+    "question": "What does FACTR change about visual input during training, and why?",
+    "facts": [
+      {
+        "paper": "factr",
+        "anchor": "corrupts the visual input with decreasing intensity",
+        "expected": "It starts with stronger visual corruption and reduces it over training.",
+        "alternates": [
+          "blurring operator with decreasing scales on the visual information throughout training"
+        ]
+      },
+      {
+        "paper": "factr",
+        "anchor": "attend to the force modality",
+        "expected": "This discourages over-reliance on vision and encourages use of force feedback.",
+        "alternates": [
+          "without the curriculum, the policy does not pay enough attention to force"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vipra-decoder",
+    "question": "How does ViPRA turn latent actions into commands a robot can execute?",
+    "facts": [
+      {
+        "paper": "VIPRA",
+        "anchor": "chunked flow matching decoder",
+        "expected": "A chunked flow matching decoder maps latent actions to continuous, robot-specific action sequences."
+      }
+    ]
+  },
+  {
+    "id": "manipgen-locality",
+    "question": "Which invariances does ManipGen attribute to the locality of its policies?",
+    "facts": [
+      {
+        "paper": "ManipGen",
+        "anchor": "absolute robot and object pose, skill ordering, and global scene configuration",
+        "expected": "Invariance to absolute robot and object pose, skill ordering, and global scene configuration.",
+        "alternates": [
+          "robot poses as well as object poses, order of skill execution and scene configurations"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "neural-mp-training",
+    "question": "Where does Neural MP get expert training data, and what does it learn from that data?",
+    "facts": [
+      {
+        "paper": "Neural_MP",
+        "anchor": "collects expert data from a motion planner",
+        "expected": "It collects expert data from a motion planner in complex simulated scenes."
+      },
+      {
+        "paper": "Neural_MP",
+        "anchor": "distills it into a reactive generalist policy",
+        "expected": "It distills the expert data into a reactive generalist policy."
+      }
+    ]
+  },
+  {
+    "id": "factr-withheld",
+    "question": "What does FACTR change about visual input during training, and why?",
+    "exclude": [
+      "factr"
+    ],
+    "facts_from": "factr-curriculum"
+  },
+  {
+    "id": "vipra-withheld",
+    "question": "How does ViPRA turn latent actions into commands a robot can execute?",
+    "exclude": [
+      "VIPRA"
+    ],
+    "facts_from": "vipra-decoder"
+  },
+  {
+    "id": "factr-vipra-partial",
+    "question": "How does FACTR encourage its policy to use force feedback, and what kind of decoder does ViPRA use for downstream control?",
+    "exclude": [
+      "VIPRA"
+    ],
+    "facts": [
+      {
+        "paper": "factr",
+        "anchor": "corrupts the visual input with decreasing intensity",
+        "expected": "It starts with stronger visual corruption and reduces it over training.",
+        "alternates": [
+          "blurring operator with decreasing scales on the visual information throughout training"
+        ]
+      },
+      {
+        "paper": "VIPRA",
+        "anchor": "chunked flow matching decoder",
+        "expected": "ViPRA uses a chunked flow matching decoder."
+      }
+    ]
+  },
+  {
+    "id": "factr-vipra-full",
+    "question": "How does FACTR encourage its policy to use force feedback, and what kind of decoder does ViPRA use for downstream control?",
+    "facts_from": "factr-vipra-partial"
+  }
+]

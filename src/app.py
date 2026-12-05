@@ -1,6 +1,6 @@
 import streamlit as st
 from ingest import chunking_uploaded_pdf, create_embeddings
-from rag import retrieve, build_context, build_prompt, generate_answer
+from rag import DEFAULT_MODEL, retrieve, build_context, build_prompt, generate_answer
 from sentence_transformers import SentenceTransformer
 import os
 from dotenv import load_dotenv
@@ -69,8 +69,7 @@ if uploaded_files:
             
             prompt = build_prompt(context, query)
             
-            llm_model = "nvidia/nemotron-3-super-120b-a12b:free"
-            #llm_mode = "openrouter/free" #if nividia stops functioning
+            llm_model = DEFAULT_MODEL
             
             load_dotenv()
             api_key = os.getenv("OPENROUTER_API_KEY")
