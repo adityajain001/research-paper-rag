@@ -1,10 +1,10 @@
-name: Cross-paper candidate-search sweep
+name: Three- and four-part retrieval experiment
 on:
   push:
     branches: [eval/embedding-variance]
     paths:
       - .github/workflows/embedding-audit.yml
-      - src/cross_paper_sweep.py
+      - src/multipart_sweep.py
 
 permissions:
   contents: read
@@ -12,7 +12,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
@@ -52,15 +52,15 @@ jobs:
           with ThreadPoolExecutor(max_workers=4) as pool:
               list(pool.map(download, papers))
           PY
-      - name: Sweep per-part ranking and search
+      - name: Compare shared, separate, and targeted retrieval
         run: |
-          python src/cross_paper_sweep.py \
+          python src/multipart_sweep.py \
             --original "$RUNNER_TEMP/corpora/original-robotics" \
             --robotics-transfer "$RUNNER_TEMP/corpora/robotics-transfer" \
             --language-models "$RUNNER_TEMP/corpora/language-models" \
             --output results
       - uses: actions/upload-artifact@v4
         with:
-          name: cross-paper-depth-sweep
+          name: multipart-experiment
           path: results/
           retention-days: 14
