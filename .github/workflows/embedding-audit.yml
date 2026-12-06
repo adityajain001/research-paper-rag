@@ -1,10 +1,10 @@
-name: Cosine score spread by query
+name: Candidate retrieval depth sweep
 on:
   push:
     branches: [eval/embedding-variance]
     paths:
       - .github/workflows/embedding-audit.yml
-      - src/cosine_spread.py
+      - src/candidate_sweep.py
 
 permissions:
   contents: read
@@ -52,15 +52,15 @@ jobs:
           with ThreadPoolExecutor(max_workers=4) as pool:
               list(pool.map(download, papers))
           PY
-      - name: Measure and plot cosine scores
+      - name: Measure and plot candidate coverage
         run: |
-          python src/cosine_spread.py \
+          python src/candidate_sweep.py \
             --original "$RUNNER_TEMP/corpora/original-robotics" \
             --robotics-transfer "$RUNNER_TEMP/corpora/robotics-transfer" \
             --language-models "$RUNNER_TEMP/corpora/language-models" \
             --output results
       - uses: actions/upload-artifact@v4
         with:
-          name: cosine-spread
+          name: candidate-sweep
           path: results/
           retention-days: 14
