@@ -1,10 +1,10 @@
-name: Retrieval cosine audit
+name: Cosine score spread by query
 on:
   push:
     branches: [eval/embedding-variance]
     paths:
       - .github/workflows/embedding-audit.yml
-      - src/cosine_audit.py
+      - src/cosine_spread.py
 
 permissions:
   contents: read
@@ -54,13 +54,13 @@ jobs:
           PY
       - name: Measure and plot cosine scores
         run: |
-          python src/cosine_audit.py \
+          python src/cosine_spread.py \
             --original "$RUNNER_TEMP/corpora/original-robotics" \
             --robotics-transfer "$RUNNER_TEMP/corpora/robotics-transfer" \
             --language-models "$RUNNER_TEMP/corpora/language-models" \
             --output results
       - uses: actions/upload-artifact@v4
         with:
-          name: cosine-audit
+          name: cosine-spread
           path: results/
           retention-days: 14
