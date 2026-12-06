@@ -1,0 +1,642 @@
+[
+  {
+    "id": "A01",
+    "collection": "robotics-transfer",
+    "case_id": "robotics-transfer-3-distributed-2-withheld",
+    "subquestion": "Which component reduces RT-1's visual token count before the transformer?",
+    "expected": "TokenLearner reduces the token count.",
+    "source": "RT1",
+    "stratum": "withheld",
+    "old_flag": true,
+    "passages": [
+      {
+        "paper": "OpenVLA",
+        "page": 1,
+        "chunk_index": 112
+      },
+      {
+        "paper": "RT2",
+        "page": 1,
+        "chunk_index": 449
+      },
+      {
+        "paper": "RT2",
+        "page": 20,
+        "chunk_index": 540
+      },
+      {
+        "paper": "OpenVLA",
+        "page": 32,
+        "chunk_index": 267
+      }
+    ]
+  },
+  {
+    "id": "A02",
+    "collection": "robotics-transfer",
+    "case_id": "robotics-transfer-4-distributed-2-withheld",
+    "subquestion": "How many robots contributed to the main RT-1 dataset, and for how long?",
+    "expected": "Thirteen robots collected data for 17 months.",
+    "source": "RT1",
+    "stratum": "withheld",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "Octo",
+        "page": 6,
+        "chunk_index": 39
+      },
+      {
+        "paper": "Octo",
+        "page": 3,
+        "chunk_index": 16
+      },
+      {
+        "paper": "Octo",
+        "page": 7,
+        "chunk_index": 41
+      },
+      {
+        "paper": "RT2",
+        "page": 20,
+        "chunk_index": 538
+      }
+    ]
+  },
+  {
+    "id": "A03",
+    "collection": "robotics-transfer",
+    "case_id": "robotics-transfer-3-shared-passage-1-withheld",
+    "subquestion": "What two categories of data does RT-2 use for joint fine-tuning?",
+    "expected": "It uses robotic trajectories and internet-scale vision-language tasks.",
+    "source": "RT2",
+    "stratum": "withheld",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "Octo",
+        "page": 1,
+        "chunk_index": 2
+      },
+      {
+        "paper": "OpenVLA",
+        "page": 7,
+        "chunk_index": 145
+      },
+      {
+        "paper": "Octo",
+        "page": 1,
+        "chunk_index": 0
+      },
+      {
+        "paper": "Octo",
+        "page": 5,
+        "chunk_index": 33
+      }
+    ]
+  },
+  {
+    "id": "A04",
+    "collection": "robotics-transfer",
+    "case_id": "robotics-transfer-4-distributed-5",
+    "subquestion": "How many distinct task instructions did the largest RT-1 dataset cover?",
+    "expected": "It covered more than 700 distinct task instructions.",
+    "source": "RT1",
+    "stratum": "same-paper anchor miss",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "Octo",
+        "page": 3,
+        "chunk_index": 16
+      },
+      {
+        "paper": "RT1",
+        "page": 9,
+        "chunk_index": 346
+      },
+      {
+        "paper": "OpenVLA",
+        "page": 4,
+        "chunk_index": 128
+      },
+      {
+        "paper": "RT2",
+        "page": 7,
+        "chunk_index": 478
+      }
+    ]
+  },
+  {
+    "id": "A05",
+    "collection": "robotics-transfer",
+    "case_id": "robotics-transfer-4-distributed-2",
+    "subquestion": "What computing equipment does the paper say suffices for a few hours of adaptation?",
+    "expected": "Standard consumer GPUs suffice.",
+    "source": "Octo",
+    "stratum": "same-paper anchor miss",
+    "old_flag": true,
+    "passages": [
+      {
+        "paper": "Octo",
+        "page": 6,
+        "chunk_index": 39
+      },
+      {
+        "paper": "RT1",
+        "page": 15,
+        "chunk_index": 370
+      },
+      {
+        "paper": "OpenVLA",
+        "page": 8,
+        "chunk_index": 151
+      },
+      {
+        "paper": "OpenVLA",
+        "page": 7,
+        "chunk_index": 145
+      }
+    ]
+  },
+  {
+    "id": "A06",
+    "collection": "robotics-transfer",
+    "case_id": "robotics-transfer-3-distributed-6",
+    "subquestion": "How many tasks were used for the comparison with RT-2-X, and what absolute success-rate advantage was reported?",
+    "expected": "It reports a 16.5 percentage-point advantage over 29 tasks.",
+    "source": "OpenVLA",
+    "stratum": "other-paper anchor miss",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "RT1",
+        "page": 9,
+        "chunk_index": 346
+      },
+      {
+        "paper": "Octo",
+        "page": 7,
+        "chunk_index": 41
+      },
+      {
+        "paper": "RT2",
+        "page": 21,
+        "chunk_index": 545
+      },
+      {
+        "paper": "RT1",
+        "page": 4,
+        "chunk_index": 320
+      }
+    ]
+  },
+  {
+    "id": "A07",
+    "collection": "robotics-transfer",
+    "case_id": "robotics-transfer-4-shared-passage-6",
+    "subquestion": "Approximately how large was the RT-2 evaluation?",
+    "expected": "It comprised approximately 6,000 trials.",
+    "source": "RT2",
+    "stratum": "other-paper anchor miss",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "OpenVLA",
+        "page": 32,
+        "chunk_index": 267
+      },
+      {
+        "paper": "Octo",
+        "page": 1,
+        "chunk_index": 2
+      },
+      {
+        "paper": "OpenVLA",
+        "page": 8,
+        "chunk_index": 153
+      },
+      {
+        "paper": "OpenVLA",
+        "page": 28,
+        "chunk_index": 249
+      }
+    ]
+  },
+  {
+    "id": "A08",
+    "collection": "robotics-transfer",
+    "case_id": "robotics-transfer-3-shared-passage-5",
+    "subquestion": "Which two pretrained visual feature sources are fused by OpenVLA's encoder?",
+    "expected": "It fuses DINOv2 and SigLIP features.",
+    "source": "OpenVLA",
+    "stratum": "anchor hit",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "OpenVLA",
+        "page": 1,
+        "chunk_index": 112
+      },
+      {
+        "paper": "OpenVLA",
+        "page": 32,
+        "chunk_index": 267
+      },
+      {
+        "paper": "OpenVLA",
+        "page": 1,
+        "chunk_index": 110
+      },
+      {
+        "paper": "OpenVLA",
+        "page": 4,
+        "chunk_index": 129
+      }
+    ]
+  },
+  {
+    "id": "A09",
+    "collection": "robotics-transfer",
+    "case_id": "robotics-transfer-4-shared-passage-2",
+    "subquestion": "How many robotic platforms were included in Octo's experiments?",
+    "expected": "The experiments covered nine robotic platforms.",
+    "source": "Octo",
+    "stratum": "anchor hit",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "Octo",
+        "page": 7,
+        "chunk_index": 41
+      },
+      {
+        "paper": "Octo",
+        "page": 1,
+        "chunk_index": 2
+      },
+      {
+        "paper": "OpenVLA",
+        "page": 8,
+        "chunk_index": 150
+      },
+      {
+        "paper": "Octo",
+        "page": 6,
+        "chunk_index": 39
+      }
+    ]
+  },
+  {
+    "id": "A10",
+    "collection": "robotics-transfer",
+    "case_id": "robotics-transfer-4-shared-passage-5",
+    "subquestion": "At what frequency does RT-1 issue actions in its closed-loop controller?",
+    "expected": "It issues actions at 3 Hz.",
+    "source": "RT1",
+    "stratum": "anchor hit",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "RT2",
+        "page": 6,
+        "chunk_index": 477
+      },
+      {
+        "paper": "Octo",
+        "page": 1,
+        "chunk_index": 2
+      },
+      {
+        "paper": "RT1",
+        "page": 4,
+        "chunk_index": 322
+      },
+      {
+        "paper": "RT2",
+        "page": 7,
+        "chunk_index": 478
+      }
+    ]
+  },
+  {
+    "id": "A11",
+    "collection": "language-models",
+    "case_id": "language-models-3-distributed-1-withheld",
+    "subquestion": "How many NLP tasks did the BERT paper report setting new state-of-the-art results on?",
+    "expected": "It reported results on eleven tasks.",
+    "source": "BERT",
+    "stratum": "withheld",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "T5",
+        "page": 38,
+        "chunk_index": 993
+      },
+      {
+        "paper": "GPT4",
+        "page": 1,
+        "chunk_index": 418
+      },
+      {
+        "paper": "GPT3",
+        "page": 18,
+        "chunk_index": 168
+      },
+      {
+        "paper": "T5",
+        "page": 14,
+        "chunk_index": 887
+      }
+    ]
+  },
+  {
+    "id": "A12",
+    "collection": "language-models",
+    "case_id": "language-models-3-shared-passage-2-withheld",
+    "subquestion": "What was BERT's reported SQuAD v2.0 test F1?",
+    "expected": "It reported 83.1 F1.",
+    "source": "BERT",
+    "stratum": "withheld",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "GPT4",
+        "page": 1,
+        "chunk_index": 418
+      },
+      {
+        "paper": "GPT3",
+        "page": 18,
+        "chunk_index": 168
+      },
+      {
+        "paper": "GPT4",
+        "page": 2,
+        "chunk_index": 425
+      },
+      {
+        "paper": "GPT4",
+        "page": 10,
+        "chunk_index": 456
+      }
+    ]
+  },
+  {
+    "id": "A13",
+    "collection": "language-models",
+    "case_id": "language-models-4-distributed-1-withheld",
+    "subquestion": "What contexts does BERT condition on during bidirectional pretraining?",
+    "expected": "It conditions on both left and right context in every layer.",
+    "source": "BERT",
+    "stratum": "withheld",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "GPT4",
+        "page": 37,
+        "chunk_index": 573
+      },
+      {
+        "paper": "GPT4",
+        "page": 18,
+        "chunk_index": 500
+      },
+      {
+        "paper": "T5",
+        "page": 4,
+        "chunk_index": 837
+      },
+      {
+        "paper": "GPT3",
+        "page": 34,
+        "chunk_index": 241
+      }
+    ]
+  },
+  {
+    "id": "A14",
+    "collection": "language-models",
+    "case_id": "language-models-3-shared-passage-6",
+    "subquestion": "What research artifacts did the T5 authors release?",
+    "expected": "They released the dataset, pretrained models, and code.",
+    "source": "T5",
+    "stratum": "same-paper anchor miss",
+    "old_flag": true,
+    "passages": [
+      {
+        "paper": "BERT",
+        "page": 3,
+        "chunk_index": 13
+      },
+      {
+        "paper": "T5",
+        "page": 4,
+        "chunk_index": 837
+      },
+      {
+        "paper": "T5",
+        "page": 42,
+        "chunk_index": 1013
+      },
+      {
+        "paper": "BERT",
+        "page": 14,
+        "chunk_index": 75
+      }
+    ]
+  },
+  {
+    "id": "A15",
+    "collection": "language-models",
+    "case_id": "language-models-4-shared-passage-2",
+    "subquestion": "Which language-task families does the abstract single out as showing strong GPT-3 performance?",
+    "expected": "It names translation, question answering, and cloze tasks.",
+    "source": "GPT3",
+    "stratum": "same-paper anchor miss",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "GPT3",
+        "page": 18,
+        "chunk_index": 168
+      },
+      {
+        "paper": "T5",
+        "page": 38,
+        "chunk_index": 993
+      },
+      {
+        "paper": "T5",
+        "page": 42,
+        "chunk_index": 1013
+      },
+      {
+        "paper": "GPT3",
+        "page": 33,
+        "chunk_index": 234
+      }
+    ]
+  },
+  {
+    "id": "A16",
+    "collection": "language-models",
+    "case_id": "language-models-3-distributed-6",
+    "subquestion": "What benchmarks are named as examples of T5's improved results?",
+    "expected": "The abstract names summarization, question answering, and text classification.",
+    "source": "T5",
+    "stratum": "other-paper anchor miss",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "GPT4",
+        "page": 2,
+        "chunk_index": 425
+      },
+      {
+        "paper": "BERT",
+        "page": 3,
+        "chunk_index": 13
+      },
+      {
+        "paper": "GPT3",
+        "page": 13,
+        "chunk_index": 147
+      },
+      {
+        "paper": "BERT",
+        "page": 14,
+        "chunk_index": 74
+      }
+    ]
+  },
+  {
+    "id": "A17",
+    "collection": "language-models",
+    "case_id": "language-models-4-distributed-5",
+    "subquestion": "How large is the autoregressive GPT-3 model highlighted in the paper?",
+    "expected": "It has 175 billion parameters.",
+    "source": "GPT3",
+    "stratum": "other-paper anchor miss",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "GPT4",
+        "page": 37,
+        "chunk_index": 573
+      },
+      {
+        "paper": "T5",
+        "page": 3,
+        "chunk_index": 834
+      },
+      {
+        "paper": "BERT",
+        "page": 3,
+        "chunk_index": 13
+      },
+      {
+        "paper": "GPT4",
+        "page": 1,
+        "chunk_index": 418
+      }
+    ]
+  },
+  {
+    "id": "A18",
+    "collection": "language-models",
+    "case_id": "language-models-4-distributed-5",
+    "subquestion": "Which input modalities and output modality does the GPT-4 technical report describe?",
+    "expected": "It accepts image and text inputs and produces text.",
+    "source": "GPT4",
+    "stratum": "anchor hit",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "GPT4",
+        "page": 37,
+        "chunk_index": 573
+      },
+      {
+        "paper": "T5",
+        "page": 3,
+        "chunk_index": 834
+      },
+      {
+        "paper": "BERT",
+        "page": 3,
+        "chunk_index": 13
+      },
+      {
+        "paper": "GPT4",
+        "page": 1,
+        "chunk_index": 418
+      }
+    ]
+  },
+  {
+    "id": "A19",
+    "collection": "language-models",
+    "case_id": "language-models-3-shared-passage-5",
+    "subquestion": "How did GPT-4 perform on a simulated bar exam in the technical report?",
+    "expected": "It scored around the top 10% of test takers.",
+    "source": "GPT4",
+    "stratum": "anchor hit",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "GPT4",
+        "page": 1,
+        "chunk_index": 419
+      },
+      {
+        "paper": "BERT",
+        "page": 8,
+        "chunk_index": 42
+      },
+      {
+        "paper": "GPT4",
+        "page": 1,
+        "chunk_index": 418
+      },
+      {
+        "paper": "GPT4",
+        "page": 2,
+        "chunk_index": 425
+      }
+    ]
+  },
+  {
+    "id": "A20",
+    "collection": "language-models",
+    "case_id": "language-models-3-distributed-5",
+    "subquestion": "What does the GPT-4 pretraining objective predict?",
+    "expected": "It predicts the next token in a document.",
+    "source": "GPT4",
+    "stratum": "anchor hit",
+    "old_flag": false,
+    "passages": [
+      {
+        "paper": "GPT4",
+        "page": 50,
+        "chunk_index": 627
+      },
+      {
+        "paper": "T5",
+        "page": 42,
+        "chunk_index": 1013
+      },
+      {
+        "paper": "GPT3",
+        "page": 1,
+        "chunk_index": 88
+      },
+      {
+        "paper": "GPT4",
+        "page": 2,
+        "chunk_index": 424
+      }
+    ]
+  }
+]

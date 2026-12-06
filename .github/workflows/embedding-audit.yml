@@ -1,10 +1,10 @@
-name: Three- and four-part retrieval experiment
+name: Evidence support audit passage extraction
 on:
   push:
     branches: [eval/embedding-variance]
     paths:
       - .github/workflows/embedding-audit.yml
-      - src/multipart_sweep.py
+      - src/extract_audit_passages.py
 
 permissions:
   contents: read
@@ -19,9 +19,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install dependencies
-        run: |
-          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install -r requirements.txt matplotlib pyyaml
+        run: python -m pip install pymupdf==1.28.2 pyyaml
       - name: Download the benchmark papers to the runner
         run: |
           python - <<'PY'
@@ -46,21 +44,17 @@ jobs:
 
           papers = [
               (root / collection["collection"], *line.split())
-              for collection in collections for line in collection["papers"].splitlines()
+              for collection in collections if collection["collection"] != "original-robotics"
+              for line in collection["papers"].splitlines()
               if line.strip()
           ]
           with ThreadPoolExecutor(max_workers=4) as pool:
               list(pool.map(download, papers))
           PY
-      - name: Compare shared, separate, and targeted retrieval
-        run: |
-          python src/multipart_sweep.py \
-            --original "$RUNNER_TEMP/corpora/original-robotics" \
-            --robotics-transfer "$RUNNER_TEMP/corpora/robotics-transfer" \
-            --language-models "$RUNNER_TEMP/corpora/language-models" \
-            --output results
+      - name: Extract evidence audit passages
+        run: python src/extract_audit_passages.py --corpora "$RUNNER_TEMP/corpora" --output results/evidence-audit-passages.json
       - uses: actions/upload-artifact@v4
         with:
-          name: multipart-experiment
+          name: evidence-audit-passages
           path: results/
           retention-days: 14
