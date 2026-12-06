@@ -1,10 +1,10 @@
-name: BM25-only cross-paper evidence slots
+name: Cross-paper candidate-search sweep
 on:
   push:
     branches: [eval/embedding-variance]
     paths:
       - .github/workflows/embedding-audit.yml
-      - src/slot_rerank.py
+      - src/cross_paper_sweep.py
 
 permissions:
   contents: read
@@ -52,16 +52,15 @@ jobs:
           with ThreadPoolExecutor(max_workers=4) as pool:
               list(pool.map(download, papers))
           PY
-      - name: Compare per-part retrieval and ranking
+      - name: Sweep per-part ranking and search
         run: |
-          python src/slot_rerank.py \
+          python src/cross_paper_sweep.py \
             --original "$RUNNER_TEMP/corpora/original-robotics" \
             --robotics-transfer "$RUNNER_TEMP/corpora/robotics-transfer" \
             --language-models "$RUNNER_TEMP/corpora/language-models" \
-            --bm25-only \
             --output results
       - uses: actions/upload-artifact@v4
         with:
-          name: bm25-cross-paper-slots
+          name: cross-paper-depth-sweep
           path: results/
           retention-days: 14
