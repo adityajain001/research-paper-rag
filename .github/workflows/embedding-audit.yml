@@ -1,10 +1,10 @@
-name: Embedding variance audit
+name: Retrieval cosine audit
 on:
   push:
     branches: [eval/embedding-variance]
     paths:
       - .github/workflows/embedding-audit.yml
-      - src/embedding_audit.py
+      - src/cosine_audit.py
 
 permissions:
   contents: read
@@ -52,15 +52,15 @@ jobs:
           with ThreadPoolExecutor(max_workers=4) as pool:
               list(pool.map(download, papers))
           PY
-      - name: Measure and plot variance
+      - name: Measure and plot cosine scores
         run: |
-          python src/embedding_audit.py \
+          python src/cosine_audit.py \
             --original "$RUNNER_TEMP/corpora/original-robotics" \
             --robotics-transfer "$RUNNER_TEMP/corpora/robotics-transfer" \
             --language-models "$RUNNER_TEMP/corpora/language-models" \
             --output results
       - uses: actions/upload-artifact@v4
         with:
-          name: embedding-audit
+          name: cosine-audit
           path: results/
           retention-days: 14
