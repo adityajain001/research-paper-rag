@@ -17,7 +17,7 @@ from ingest import create_embeddings, load_corpus
 
 
 def pool(vector, keyword, depth):
-    dense = np.argsort(-vector, kind="stable")[:depth].tolist()
+    dense = [] if vector is None else np.argsort(-vector, kind="stable")[:depth].tolist()
     sparse = [i for i in np.argsort(-keyword, kind="stable").tolist() if keyword[i] > 0][:depth]
     return list(dict.fromkeys(dense + sparse))
 
@@ -45,7 +45,10 @@ def audit(collection, directory, encoder, reranker):
     texts = list(dict.fromkeys(
         text for case in cases for text in (case["question"], *case["subquestions"])
     ))
-    v_scores = cosine_similarity(encoder.encode(texts), create_embeddings(chunks, encoder))
+    v_scores = (
+        cosine_similarity(encoder.encode(texts), create_embeddings(chunks, encoder))
+        if encoder is not None else [None] * len(texts)
+    )
     k_scores = keyword_scores(chunks, texts)
     search = dict(zip(texts, zip(v_scores, k_scores)))
     needed = defaultdict(set)
@@ -79,12 +82,22 @@ def audit(collection, directory, encoder, reranker):
         same_ranked = [sorted(mixed, key=score.__getitem__, reverse=True) for score in part_scores]
         split_ranked = [sorted(indices, key=score.__getitem__, reverse=True)
                         for indices, score in zip(split, part_scores)]
-        results = {}
-        for key, candidates, final in (
+        methods = [
             ("global", [mixed, mixed], baseline),
             ("slots_same_pool", [mixed, mixed], reserved_context(same_ranked, part_scores)),
             ("slots_separate_search", split, reserved_context(split_ranked, part_scores)),
-        ):
+        ]
+        if encoder is None:
+            narrow = mixed[:20]
+            narrow_ranked = [sorted(narrow, key=score.__getitem__, reverse=True) for score in part_scores]
+            methods.extend([
+                ("global_bm25_20", [narrow, narrow], sorted(
+                    narrow, key=scores[case["question"]].__getitem__, reverse=True
+                )[:3]),
+                ("slots_same_pool_bm25_20", [narrow, narrow], reserved_context(narrow_ranked, part_scores)),
+            ])
+        results = {}
+        for key, candidates, final in methods:
             unique = set().union(*candidates)
             results[key] = {
                 "unique_candidates": len(unique),
@@ -102,7 +115,7 @@ def audit(collection, directory, encoder, reranker):
 
 
 def summarize(rows):
-    configs = ("global", "slots_same_pool", "slots_separate_search")
+    configs = rows[0]["variants"]
     return {
         key: {
             "questions": len(rows),
@@ -117,11 +130,15 @@ def summarize(rows):
     }
 
 
-def plot(report, output):
+def plot(report, output, bm25_only):
     stats = report["all"]
-    labels = ["Global ranking", "Same pool, reserved slots", "Separate search, reserved slots"]
+    labels = (
+        ["BM25 40, global ranking", "BM25 40, reserved slots", "BM25 20 per part, separate search",
+         "BM25 20, global ranking", "BM25 20, reserved slots"]
+        if bm25_only else ["Global ranking", "Same pool, reserved slots", "Separate search, reserved slots"]
+    )
     y = np.arange(len(labels))
-    fig, ax = plt.subplots(figsize=(9, 4), layout="constrained")
+    fig, ax = plt.subplots(figsize=(10, 5.2), layout="constrained")
     ax.barh(y - 0.17, [x["complete_pool"] for x in stats.values()], height=0.31,
             color="#799ebd", label="Both facts in candidate pool")
     ax.barh(y + 0.17, [x["complete_final_3"] for x in stats.values()], height=0.31,
@@ -142,9 +159,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("original", "robotics-transfer", "language-models", "output"):
         parser.add_argument(f"--{arg}", type=Path, required=True)
+    parser.add_argument("--bm25-only", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(4)
-    model = SentenceTransformer("all-MiniLM-L6-v2", device="cpu")
+    model = None if args.bm25_only else SentenceTransformer("all-MiniLM-L6-v2", device="cpu")
     reranker = CrossEncoder(RERANKER, max_length=256, device="cpu")
     rows = []
     groups = {}
@@ -158,9 +176,10 @@ def main():
     groups["all"] = summarize(rows)
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "cross-paper-slot-results.json").write_text(
-        json.dumps({"summary": groups, "cases": rows}, indent=2) + "\n"
+        json.dumps({"candidate_search": "bm25" if args.bm25_only else "mixed",
+                    "summary": groups, "cases": rows}, indent=2) + "\n"
     )
-    plot(groups, args.output)
+    plot(groups, args.output, args.bm25_only)
     print(json.dumps(groups, indent=2), flush=True)
 
 

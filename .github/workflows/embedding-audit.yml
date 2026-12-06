@@ -1,4 +1,4 @@
-name: Cross-paper evidence slot experiment
+name: BM25-only cross-paper evidence slots
 on:
   push:
     branches: [eval/embedding-variance]
@@ -58,9 +58,10 @@ jobs:
             --original "$RUNNER_TEMP/corpora/original-robotics" \
             --robotics-transfer "$RUNNER_TEMP/corpora/robotics-transfer" \
             --language-models "$RUNNER_TEMP/corpora/language-models" \
+            --bm25-only \
             --output results
       - uses: actions/upload-artifact@v4
         with:
-          name: cross-paper-slots
+          name: bm25-cross-paper-slots
           path: results/
           retention-days: 14
