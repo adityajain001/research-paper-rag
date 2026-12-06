@@ -1,10 +1,10 @@
-name: Candidate retrieval depth sweep
+name: Cross-paper evidence slot experiment
 on:
   push:
     branches: [eval/embedding-variance]
     paths:
       - .github/workflows/embedding-audit.yml
-      - src/candidate_sweep.py
+      - src/slot_rerank.py
 
 permissions:
   contents: read
@@ -12,7 +12,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
@@ -52,15 +52,15 @@ jobs:
           with ThreadPoolExecutor(max_workers=4) as pool:
               list(pool.map(download, papers))
           PY
-      - name: Measure and plot candidate coverage
+      - name: Compare per-part retrieval and ranking
         run: |
-          python src/candidate_sweep.py \
+          python src/slot_rerank.py \
             --original "$RUNNER_TEMP/corpora/original-robotics" \
             --robotics-transfer "$RUNNER_TEMP/corpora/robotics-transfer" \
             --language-models "$RUNNER_TEMP/corpora/language-models" \
             --output results
       - uses: actions/upload-artifact@v4
         with:
-          name: candidate-sweep
+          name: cross-paper-slots
           path: results/
           retention-days: 14

@@ -43,6 +43,7 @@ def load_cases(collection):
             pairs.append({
                 "id": f"{collection}-cross-{left}-{right}-{index + 1}",
                 "question": f"{question_a} {question_b}",
+                "subquestions": [question_a, question_b],
                 "facts": [fact_a, fact_b],
                 "scenario": "cross-paper",
             })
