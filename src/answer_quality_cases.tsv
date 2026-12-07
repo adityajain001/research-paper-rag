@@ -1,0 +1,40 @@
+robotics-transfer	answerable	If I control a robot with the earlier Robotics Transformer, how often can it send commands?	RT-1 issues commands at 3 Hz.
+robotics-transfer	answerable	What reduced the number of visual tokens entering the early robot transformer?	RT-1 uses TokenLearner.
+robotics-transfer	answerable	How big was the task catalog in the early real-world robot training effort?	RT-1's largest dataset covered more than 700 distinct task instructions.
+robotics-transfer	answerable	What did it take to collect the main dataset for the early real-world robot controller?	RT-1 used 13 robots over 17 months.
+robotics-transfer	answerable	What lets a web-trained robotic model put movement commands and language answers into a common representation?	RT-2 expresses robot actions as text tokens.
+robotics-transfer	answerable	How much testing backed the claim that the web-trained robot policy could generalize?	RT-2 was evaluated in roughly 6,000 trials.
+robotics-transfer	answerable	Can a policy that already controls several robot types adapt to different sensors and action spaces, and how expensive is the computing equipment?	Octo can adapt to new sensory inputs and action spaces in a few hours on standard consumer GPUs.
+robotics-transfer	answerable	How broadly was the policy that accepts goal images tested across different robot platforms?	Octo experiments covered nine robotic platforms.
+robotics-transfer	answerable	What is the model size and language backbone of the open vision-language-action system that uses a fused visual encoder?	OpenVLA has seven billion parameters and uses a Llama 2 backbone.
+robotics-transfer	answerable	What visual representations are combined by the open policy that builds on Llama 2?	OpenVLA combines DINOv2 and SigLIP visual features.
+robotics-transfer	partial	At what rate does the original robot transformer send actions, and what is its p99 end-to-end latency on an Apple M4?	RT-1 issues actions at 3 Hz.	p99 latency on an Apple M4.
+robotics-transfer	partial	How many robots collected the early dataset, and what was the idle electricity cost per robot per month?	Thirteen robots collected the primary RT-1 dataset.	Idle electricity cost per robot per month.
+robotics-transfer	partial	Approximately how many trials evaluated the web-trained robot policy, and how many took place on a wet gravel course?	RT-2 reports roughly 6,000 evaluation trials.	Number of trials on a wet gravel course.
+robotics-transfer	partial	How many robot platforms did the goal-image policy cover, and what was the median maintenance cost across them?	Octo evaluated nine robotic platforms.	Median maintenance cost across platforms.
+robotics-transfer	partial	Which two visual encoders feed the open 7B policy, and what was their measured annual electricity cost?	OpenVLA fuses DINOv2 and SigLIP features.	Annual electricity cost of the visual encoders.
+robotics-transfer	missing	What AP50 score did the Llama 2 robot policy report on COCO instance segmentation?		COCO instance-segmentation AP50 for OpenVLA.
+robotics-transfer	missing	How many hours could the original Robotics Transformer operate continuously on battery power in freezing weather?		RT-1 battery runtime in freezing weather.
+robotics-transfer	missing	What was the web-trained robot policy's success rate when manipulating tools underwater?		RT-2 underwater-tool success rate.
+robotics-transfer	missing	How much did it cost to insure each of the nine robot platforms tested with the goal-image policy?		Insurance cost for Octo's nine robot platforms.
+robotics-transfer	missing	What p95 Wi-Fi packet loss did the papers report during control of a robot from a goal image?		p95 Wi-Fi packet loss for goal-image control.
+language-models	answerable	When a masked-word model learns from text, can it use words on both sides at every layer?	BERT conditions on left and right context in every layer.
+language-models	answerable	How much has to change in the architecture to adapt the bidirectional encoder to a downstream task?	BERT can be fine-tuned using one additional output layer.
+language-models	answerable	What GLUE result did the original deeply bidirectional encoder report?	BERT reported 80.5 on GLUE.
+language-models	answerable	What kind of corpus did the unified text-to-text study introduce, and what is it called?	T5 introduced the Colossal Clean Crawled Corpus (C4).
+language-models	answerable	How do the authors of the unified text-to-text study represent tasks like classification and question answering?	T5 converts text-based tasks to text-to-text format.
+language-models	answerable	Could another researcher reproduce the text-to-text transfer study using released artifacts? What was released?	T5 released the C4 dataset, pretrained model weights, and code.
+language-models	answerable	If you give the 175B autoregressive few-shot model examples of a task, do you have to update its parameters?	GPT-3 receives demonstrations via text and uses no weight updates.
+language-models	answerable	Which language task families were used to illustrate strong few-shot results from the 175B model?	The GPT-3 abstract highlights translation, question answering, and cloze tasks.
+language-models	answerable	How did the multimodal model perform on the simulated bar exam relative to test takers?	GPT-4 scored around the top 10 percent.
+language-models	answerable	What does the multimodal model learn to predict in pretraining, and what did alignment improve?	GPT-4 predicts the next token. Alignment improved factuality and adherence to desired behavior.
+language-models	partial	What GLUE score did the bidirectional encoder report, and what was its p95 prediction latency on an Apple M4?	BERT reported 80.5 on GLUE.	p95 prediction latency on Apple M4.
+language-models	partial	What dataset did the text-to-text transfer study introduce, and how much did its full crawl cost in US dollars?	T5 introduced C4, the Colossal Clean Crawled Corpus.	The dollar cost of the full crawl.
+language-models	partial	How large was the main autoregressive few-shot model, and what electricity tariff did its training use?	GPT-3 had 175 billion parameters.	Training electricity tariff.
+language-models	partial	What kind of inputs can the multimodal model take, and how many training examples contained illustrations?	GPT-4 accepts image and text inputs.	Number of illustrative training examples.
+language-models	partial	How did the multimodal model score on the simulated bar exam, and what was its parameter count?	GPT-4 placed around the top 10 percent of simulated bar exam test takers.	GPT-4 parameter count.
+language-models	missing	What accuracy did the original bidirectional encoder report on the MMLU professional-law subset?		BERT accuracy on MMLU professional law.
+language-models	missing	What was the cloud-storage bill in Indian rupees for hosting the full C4 dataset?		C4 cloud-storage bill in INR.
+language-models	missing	What was the exact worldwide annual electricity cost attributable to 175B few-shot model inference?		Worldwide annual inference electricity cost for GPT-3.
+language-models	missing	What GPU junction temperature did the multimodal technical report record during its simulated bar exam?		GPU junction temperature during GPT-4 bar exam inference.
+language-models	missing	What was the p95 inference latency of all four language models on the same Raspberry Pi setup?		Comparable p95 inference latency on Raspberry Pi.

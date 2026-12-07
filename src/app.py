@@ -1,13 +1,13 @@
 import streamlit as st
-from ingest import chunking_uploaded_pdf, create_embeddings
-from rag import DEFAULT_MODEL, retrieve, build_context, build_prompt, generate_answer
-from sentence_transformers import SentenceTransformer
+from ingest import chunking_uploaded_pdf
+from rag import DEFAULT_MODEL, build_context, build_prompt, generate_answer
+from keyword_retrieval import BM25Index, load_reranker
 import os
 from dotenv import load_dotenv
 
 @st.cache_resource
-def load_embedding_model():
-    return SentenceTransformer("all-MiniLM-L6-v2", device="cpu")
+def get_reranker():
+    return load_reranker()
 
 st.title("Multi-Paper Research Assistant")
 
@@ -30,9 +30,9 @@ uploaded_files = st.file_uploader(
 
 if uploaded_files:
     current_files = [file.name for file in uploaded_files]
-    model = load_embedding_model()
+    file_ids = [file.file_id for file in uploaded_files]
 
-    if "processed_files" not in st.session_state or current_files != st.session_state["processed_files"]:
+    if "bm25_index" not in st.session_state or file_ids != st.session_state.get("processed_file_ids"):
         with st.spinner("Processing papers..."):
             all_chunks = []
             for file in uploaded_files:
@@ -46,13 +46,12 @@ if uploaded_files:
                 all_chunks.extend(chunk_list)
             if all_chunks:
                 st.session_state["all_chunks"] = all_chunks
-                st.session_state["processed_files"] = current_files
-                embeddings = create_embeddings(st.session_state["all_chunks"], model)
-                st.session_state["embeddings"] = embeddings
+                st.session_state["processed_file_ids"] = file_ids
+                st.session_state["bm25_index"] = BM25Index(all_chunks)
                 
             else:
                 st.session_state.pop("all_chunks", None)
-                st.session_state.pop("embeddings", None)
+                st.session_state.pop("bm25_index", None)
     if "all_chunks" in st.session_state:
         st.success(
             f"{len(current_files)} paper(s) ready — "
@@ -64,7 +63,12 @@ if uploaded_files:
         ask_button = st.button("Ask")
 
         if ask_button and query:
-            top_indices = retrieve(query, model, st.session_state["embeddings"])
+            index = st.session_state["bm25_index"]
+            candidates = index.candidates(query)
+            if not candidates:
+                st.info("I couldn’t find a passage matching this question in the uploaded PDFs.")
+                st.stop()
+            top_indices = index.rerank(query, candidates, get_reranker())
             context = build_context(top_indices,st.session_state["all_chunks"])
             
             prompt = build_prompt(context, query)

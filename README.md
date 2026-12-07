@@ -2,7 +2,7 @@
 
 A multi-paper Retrieval-Augmented Generation (RAG) system for asking natural-language questions across a collection of research papers.
 
-The system retrieves relevant passages using semantic similarity and generates grounded answers using an LLM, with citations to the source paper and page number.
+The system retrieves candidate passages with BM25, reranks them against the question with a MiniLM cross-encoder, and prompts an LLM to answer with paper and page citations.
 
 The project includes both a command-line pipeline and a Streamlit web application where users can upload their own PDFs and query them directly.
 
@@ -16,16 +16,16 @@ https://multi-paper-rag.streamlit.app
 - Upload multiple research papers in PDF format
 - Page-aware PDF text extraction using PyMuPDF
 - Overlapping text chunking with paper and page metadata
-- Semantic embeddings using `all-MiniLM-L6-v2`
-- Cosine-similarity retrieval across multiple papers
-- Top-k context construction
+- BM25 keyword search across uploaded papers
+- MiniLM cross-encoder reranking of up to 20 candidates
+- Three selected passages per answer prompt
 - LLM-based answer generation through OpenRouter
 - Paper and page citations in generated answers
 - Streamlit web interface for interactive querying
-- Session-based reuse of processed chunks and embeddings
+- Session-based reuse of processed chunks and the BM25 index
 - Retrieval evaluation using Recall@K
 
-The pipeline is domain-agnostic and can be used with research papers from different fields. The current evaluation corpus consists of four robot-learning papers.
+The pipeline is domain-agnostic and can be used with research papers from different fields. The expanded benchmark covers 12 papers in three collections.
 
 ---
 
@@ -38,12 +38,11 @@ PyMuPDF text extraction
         ↓
 Page-aware overlapping chunking
         ↓
-SentenceTransformer embeddings
-(all-MiniLM-L6-v2)
+BM25 keyword search (up to 20 candidates)
         ↓
-Cosine-similarity retrieval
+MiniLM cross-encoder reranking
         ↓
-Top-k relevant chunks
+Three passages with source metadata
         ↓
 Context + question prompt
         ↓
@@ -54,43 +53,68 @@ Grounded answer
 Paper + page citations
 ```
 
-For the Streamlit application, processed chunks and embeddings are stored in session state so that asking additional questions over the same uploaded papers does not require reprocessing the entire corpus.
+For the Streamlit application, processed chunks and the BM25 index are stored in session state so that asking additional questions over the same uploaded papers does not require reprocessing the entire corpus.
 
 ---
 
-## Retrieval Evaluation
+## Applied evaluation
 
-The retriever was evaluated using 20 manually curated questions across four robot-learning research papers.
+The 200-case benchmark spans 12 papers across two robotics collections and
+one language-model collection. It includes 140 answerable questions and 60
+paired evidence-withholding controls. Retrieval here measures whether labeled
+supporting passages reach the final context.
 
-Each question was associated with an expected source paper, and retrieval was considered successful when a chunk from the expected paper appeared within the top-K retrieved chunks.
+| Configuration | Scope | Complete evidence in the final three |
+| --- | --- | ---: |
+| Original cosine top 3 | Single-paper questions | 9/60 |
+| BM25 top 20 + cross-encoder | Single-paper questions | 36/60 |
+| Original cosine top 3 | All answerable questions | 9/140 |
+| BM25 top 20 + cross-encoder | All answerable questions | 41/140 |
+| Mixed pool, global reranking | Two-part cross-paper questions | 3/80 |
+| Same mixed pool, per-part reranking and reserved slots | Two-part cross-paper questions | 21/80 |
 
-| Metric | Score |
-|---|---:|
-| Recall@1 | 0.80 |
-| Recall@3 | 1.00 |
-| Recall@5 | 1.00 |
+The per-part experiment used benchmark-supplied subquestions. The app uses
+whole-question BM25 and reranking. See the [candidate sweep](https://github.com/adityajain001/research-paper-rag/actions/runs/47703189556)
+and [cross-paper experiment](https://github.com/adityajain001/research-paper-rag/actions/runs/47705213544).
 
-This means:
+### Answer quality with the shipped retrieval configuration
 
-- 16 out of 20 questions retrieved the expected paper at rank 1.
-- All 20 questions retrieved the expected paper within the top 3.
-- All 20 questions retrieved the expected paper within the top 5.
+I ran 40 cases with BM25 top 20, MiniLM reranking to three passages, and
+the pinned Nemotron model. I judged the returned answers against the supplied
+passages and expected claims. Some claims reuse earlier benchmark facts.
 
-The results suggest that the embedding-based retriever reliably identifies the relevant region of the corpus, even when semantically related papers compete for the highest-ranked result.
+| Measure | Passed / scored |
+| --- | ---: |
+| Correctness on answerable questions | 11/20 |
+| Fully grounded substantive answers | 18/23 |
+| Supported partial answer with an explicit gap | 5/9 |
+| Abstention on missing-evidence controls | 7/7 |
 
----
+Four of the 40 cases were unscored after timeouts or rate limits, including
+three of the ten missing-evidence controls. All nine correctness misses
+received incomplete context. In three, the model substituted evidence about
+the wrong dataset, task, or component. These results establish an exploratory
+baseline. Text-anchor coverage can miss valid paraphrases.
 
-## Failure Analysis
+Use the **Answer quality contexts** workflow to generate the inputs on a
+GitHub runner, then download the small JSON artifact. To generate a batch
+with the pinned model, run the command below. The checkpoint records results
+and API failures, and a later batch resumes from it.
 
-The four Recall@1 failures were primarily caused by semantic overlap between papers discussing related robot-learning and manipulation concepts.
+```bash
+python src/answer_quality_batch.py --cases answer-quality-contexts.json \
+  --checkpoint answer-quality-run.json --stage answer --budget 40
+```
 
-Importantly, the expected paper still appeared within the top three results for every evaluation question.
+The scores above came from direct review. A separate `--stage grade` is
+available for model-based grading and uses additional OpenRouter requests.
 
-In other words:
+### Historical cosine baseline
 
-> The retriever knew the right neighborhood, even when it didn't pick the right house.
-
-This is why the generation pipeline uses multiple retrieved chunks rather than relying exclusively on the highest-ranked result.
+The original four-paper experiment measured whether the expected paper
+appeared in the results. It found the right paper for 16/20 questions at
+rank 1 and 20/20 at rank 3. The passage-level numbers above use a stricter
+measure of whether the selected passage provides the evidence.
 
 ---
 
@@ -234,7 +258,8 @@ The command-line application will process the papers and prompt you to enter a q
 - Streamlit
 - PyMuPDF
 - SentenceTransformers
-- `all-MiniLM-L6-v2`
+- `cross-encoder/ms-marco-MiniLM-L6-v2` for reranking
+- `all-MiniLM-L6-v2` for the historical cosine benchmark
 - scikit-learn
 - OpenRouter API
 - LLM-based grounded generation
@@ -244,8 +269,7 @@ The command-line application will process the papers and prompt you to enter a q
 ## Current Limitations
 
 - Character-based chunking rather than structure-aware or token-aware chunking
-- Brute-force cosine-similarity search rather than a vector database
-- Retrieval evaluation measures expected-paper retrieval rather than exact passage relevance
+- Keyword search can miss paraphrases with little token overlap
 - Generated answers depend on the quality of retrieved context
 - PDF text extraction quality depends on the structure and encoding of the uploaded document
 - No persistent document storage; uploaded papers are intended for the active application session
@@ -257,7 +281,6 @@ The command-line application will process the papers and prompt you to enter a q
 
 - Token-aware or semantic chunking
 - Vector database integration for larger document collections
-- Reranking retrieved passages
 - More detailed passage-level retrieval evaluation
 - Automated answer-quality evaluation
 - Support for additional document formats
@@ -356,7 +379,7 @@ is missing in real user uploads.
 ### Run on GitHub Actions
 
 Open **Actions → RAG benchmark → Run workflow**. Run all collections for
-a 200-case retrieval report, or choose one collection. GitHub-hosted
+a 200-case cosine-baseline retrieval report, or choose one collection. GitHub-hosted
 runners download the public PDFs and the embedding model for each run.
 The JSON reports appear under **Artifacts** for 14 days, and the source
 PDFs stay on the temporary runner. The original robotics collection
