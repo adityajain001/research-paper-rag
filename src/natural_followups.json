@@ -1,0 +1,26 @@
+{
+  "R1": [
+    "OpenVLA visual goal image specification for robotic manipulation",
+    "picture-based goal instruction OpenVLA tabletop tasks"
+  ],
+  "R2": [
+    "What is the total number of demonstrations in the Open X-Embodiment dataset used to train OpenVLA and prior policies like RT-1-X and Octo?",
+    "How many demonstrations were subset-selected for training RT-1-X (35M) and Octo (93M) from the OpenX dataset?"
+  ],
+  "R4": [
+    "Octo robot policy total pretraining dataset size demonstrations",
+    "average wall-plug power draw real-world robot rollouts"
+  ],
+  "R5": [
+    "average battery temperature outdoor gravel test course robot",
+    "robot battery temperature Celsius outdoor gravel evaluation"
+  ],
+  "L3": [
+    "language model output layer fine-tuning multi-task comparison common text format",
+    "inference-time demonstrations versus fine-tuning with output layer for multi-task language models"
+  ],
+  "L4": [
+    "GPT-4 trainable parameters count",
+    "GPT-4 model parameter size technical report"
+  ]
+}
