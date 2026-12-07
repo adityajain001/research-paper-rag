@@ -14,6 +14,12 @@ from dotenv import load_dotenv
 from evaluate_starter import normalize
 from rag import DEFAULT_MODEL, generate_answer
 
+DISPLAY_STATUS = {
+    "supported": "Citations provided",
+    "partial": "Partial evidence found",
+    "not_found": "Supporting evidence not found in retrieved passages",
+}
+
 PROMPT = """Answer the user question from the supplied PDF passages only.
 Break the request into the claims that matter to answer it; no fixed part count.
 Use prose-sized, directly relevant claims, not general background. Identify
@@ -79,7 +85,8 @@ def evaluate_response(item, content):
     ]
     if gaps:
         answer.append("Evidence not found in the retrieved passages: " + " ".join(gaps))
-    return {"status": status, "claims": accepted, "gaps": gaps,
+    return {"status": status, "display_status": DISPLAY_STATUS[status],
+            "claims": accepted, "gaps": gaps,
             "followup_queries": followups if gaps else [], "discarded": discarded,
             "answer": "\n\n".join(answer)}
 
