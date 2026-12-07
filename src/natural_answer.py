@@ -34,8 +34,14 @@ Return only JSON, using this format:
 """
 
 
-def canonical(text):
-    return normalize(re.sub(r"(?<=\w)-\s*\n\s*(?=\w)", "", text))
+def citation_text_forms(text):
+    text = text.translate(str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'"}))
+    wrap = r"(?<=\w)-[ \t]*\n[ \t]*(?=\w)"
+    return {normalize(text), normalize(re.sub(wrap, "-", text)), normalize(re.sub(wrap, "", text))}
+
+
+def quote_present(quote, passage):
+    return any(q and q in p for q in citation_text_forms(quote) for p in citation_text_forms(passage))
 
 
 def evaluate_response(item, content):
@@ -54,8 +60,7 @@ def evaluate_response(item, content):
             continue
         citations = claim.get("citations", [])
         if citations and all(isinstance(c, dict) and c.get("passage") in passages
-            and isinstance(c.get("quote"), str) and canonical(c["quote"])
-            and canonical(c["quote"]) in canonical(passages[c["passage"]]["text"]) for c in citations):
+            and isinstance(c.get("quote"), str) and quote_present(c["quote"], passages[c["passage"]]["text"]) for c in citations):
             accepted.append(claim)
         else:
             discarded.append(claim["text"])
