@@ -19,7 +19,7 @@ def main():
     args = parser.parse_args()
     torch.set_num_threads(4)
     with Path(__file__).with_name("answer_quality_cases.tsv").open() as file:
-        rows = list(csv.reader(file, delimiter="\t"))
+        rows = [row + [""] * (5 - len(row)) for row in csv.reader(file, delimiter="\t")]
     assert len(rows) == len({row[2] for row in rows}) == 40
     reranker = load_reranker()
     records = []
