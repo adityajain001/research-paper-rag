@@ -1,4 +1,4 @@
-name: Natural questions retrieval experiment
+name: Bounded answer-quality evaluation retrieval
 on:
   push:
     branches: [eval/embedding-variance]
@@ -54,18 +54,14 @@ jobs:
           with ThreadPoolExecutor(max_workers=4) as pool:
               list(pool.map(download, papers))
           PY
-      - name: Retrieve and rerank natural questions
+      - name: Retrieve and rerank with app defaults
         run: |
-          args=()
-          if [[ -f src/natural_followups.json ]]; then
-            args+=(--followups src/natural_followups.json)
-          fi
-          python src/natural_retrieval.py \
+          python src/retrieve_answer_quality.py \
             --robotics-transfer "$RUNNER_TEMP/corpora/robotics-transfer" \
             --language-models "$RUNNER_TEMP/corpora/language-models" \
-            --output results/natural-retrieval.json "${args[@]}"
+            --output results/answer-quality-contexts.json
       - uses: actions/upload-artifact@v4
         with:
-          name: natural-retrieval
+          name: answer-quality-contexts
           path: results/
           retention-days: 14
