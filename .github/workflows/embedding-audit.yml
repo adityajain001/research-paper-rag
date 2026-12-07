@@ -1,10 +1,11 @@
-name: Evidence support audit passage extraction
+name: Natural questions retrieval experiment
 on:
   push:
     branches: [eval/embedding-variance]
     paths:
       - .github/workflows/embedding-audit.yml
-      - src/extract_audit_passages.py
+      - src/natural_retrieval.py
+      - src/natural_followups.json
 
 permissions:
   contents: read
@@ -19,7 +20,9 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install dependencies
-        run: python -m pip install pymupdf==1.28.2 pyyaml
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt matplotlib pyyaml
       - name: Download the benchmark papers to the runner
         run: |
           python - <<'PY'
@@ -51,10 +54,18 @@ jobs:
           with ThreadPoolExecutor(max_workers=4) as pool:
               list(pool.map(download, papers))
           PY
-      - name: Extract evidence audit passages
-        run: python src/extract_audit_passages.py --corpora "$RUNNER_TEMP/corpora" --output results/evidence-audit-passages.json
+      - name: Retrieve and rerank natural questions
+        run: |
+          args=()
+          if [[ -f src/natural_followups.json ]]; then
+            args+=(--followups src/natural_followups.json)
+          fi
+          python src/natural_retrieval.py \
+            --robotics-transfer "$RUNNER_TEMP/corpora/robotics-transfer" \
+            --language-models "$RUNNER_TEMP/corpora/language-models" \
+            --output results/natural-retrieval.json "${args[@]}"
       - uses: actions/upload-artifact@v4
         with:
-          name: evidence-audit-passages
+          name: natural-retrieval
           path: results/
           retention-days: 14
